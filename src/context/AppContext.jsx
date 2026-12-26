@@ -8,47 +8,36 @@ import {
   useEffect,
   useState,
 } from 'react'
-import { products } from '@/data/products'
 import { supabase } from '@/lib/supabase'
 
 const AppContext = createContext(null)
 
 const AppProvider = ({ children }) => {
-  const [productsList, setProductsList] = useState(products || [])
   const [posters, setPosters] = useState([])
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
-  const [cartItems, setCartItems] = useState([])
+  const [cart,setCart] = useState([]);
   const [cartLoaded, setCartLoaded] = useState(false)
 
   useEffect(() => {
     try {
-      const savedCart = localStorage.getItem('poster-universe-cart')
+      const savedCart = localStorage.getItem('poster-cart')
 
       if (savedCart) {
-        const parsedCart = JSON.parse(savedCart)
-        setCartItems(Array.isArray(parsedCart) ? parsedCart : [])
+        setCart(JSON.parse(savedCart))
       }
     } catch (error) {
       console.error('CART LOAD ERROR:', error)
-      setCartItems([])
     } finally {
       setCartLoaded(true)
     }
   }, [])
 
   useEffect(() => {
-    if (!cartLoaded) return
-
-    try {
-      localStorage.setItem(
-        'poster-universe-cart',
-        JSON.stringify(cartItems)
-      )
-    } catch (error) {
-      console.error('CART SAVE ERROR:', error)
+    if (cartLoaded) {
+      localStorage.setItem('poster-cart', JSON.stringify(cart))
     }
-  }, [cartItems, cartLoaded])
+  }, [cart, cartLoaded])
 
   const getProducts = useCallback(async () => {
     const { data, error } = await supabase
@@ -62,7 +51,6 @@ const AppProvider = ({ children }) => {
     }
 
     setPosters(data || [])
-    setProductsList(data || [])
   }, [])
 
   const getCategories = useCallback(async () => {
@@ -94,89 +82,51 @@ const AppProvider = ({ children }) => {
     return data
   }, [])
 
-  const addToCart = useCallback((poster, selectedSize) => {
-    if (!poster || !selectedSize) return
+  const addToCart = (poster) => {
+    setCart((prevPoster) => {
+      const currentPoster = prevPoster.find((item) => item.id === poster.id && item.selectedSize === poster.selectedSize);
 
-    const image = Array.isArray(poster.images)
-      ? poster.images[0]
-      : poster.images || poster.image || ''
-
-    const newItem = {
-      id: poster.id,
-      name: poster.name,
-      slug: poster.slug,
-      category: poster.category,
-      image,
-      size: selectedSize.size,
-      price: Number(selectedSize.price),
-      quantity: 1,
-    }
-
-    setCartItems((previousItems) => {
-      const existingItem = previousItems.find(
-        (item) =>
-          String(item.id) === String(newItem.id) &&
-          item.size === newItem.size
-      )
-
-      if (existingItem) {
-        return previousItems.map((item) =>
-          String(item.id) === String(newItem.id) &&
-          item.size === newItem.size
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        )
+      if(currentPoster) {
+        return prevPoster.map((item) => item.id === poster.id && item.selectedSize === poster.selectedSize ? {...item,quantity: item.quantity + 1} : item)
       }
-
-      return [...previousItems, newItem]
+      return [...prevPoster,{...poster,quantity:1}]
     })
-  }, [])
+    console.log(cart)
+  };
 
-  const increaseQuantity = useCallback((id, size) => {
-    setCartItems((previousItems) =>
-      previousItems.map((item) =>
-        String(item.id) === String(id) && item.size === size
+  const removeFromCart = (poster) => {
+      setCart((prevCart) =>
+        prevCart.filter(
+          (item) =>
+            !(
+              String(item.id) === String(poster.id) &&
+              item.selectedSize === poster.selectedSize
+            )
+        )
+      )
+  }
+
+  const increaseQuantity = (posterId, posterSize) => {
+    setCart((prevCart) =>
+      prevCart.map((item) =>
+        String(item.id) === String(posterId) &&
+        item.selectedSize === posterSize
           ? { ...item, quantity: item.quantity + 1 }
           : item
       )
     )
-  }, [])
+  };
 
-  const decreaseQuantity = useCallback((id, size) => {
-    setCartItems((previousItems) =>
-      previousItems
-        .map((item) =>
-          String(item.id) === String(id) && item.size === size
-            ? { ...item, quantity: item.quantity - 1 }
-            : item
-        )
-        .filter((item) => item.quantity > 0)
-    )
-  }, [])
-
-  const removeFromCart = useCallback((id, size) => {
-    setCartItems((previousItems) =>
-      previousItems.filter(
-        (item) =>
-          !(String(item.id) === String(id) && item.size === size)
+  const decreaseQuantity = (posterId, posterSize) => {
+    setCart((prevCart) =>
+      prevCart.map((item) =>
+        String(item.id) === String(posterId) &&
+        item.selectedSize === posterSize
+          ? { ...item, quantity: Math.max(1, item.quantity - 1) }
+          : item
       )
     )
-  }, [])
-
-  const clearCart = useCallback(() => {
-    setCartItems([])
-  }, [])
-
-  const cartCount = cartItems.reduce(
-    (total, item) => total + Number(item.quantity || 0),
-    0
-  )
-
-  const cartTotal = cartItems.reduce(
-    (total, item) =>
-      total + Number(item.price || 0) * Number(item.quantity || 0),
-    0
-  )
+  }
 
   useEffect(() => {
     const fetchData = async () => {
@@ -196,8 +146,6 @@ const AppProvider = ({ children }) => {
   }, [getProducts, getCategories])
 
   const value = {
-    productsList,
-    setProductsList,
     posters,
     setPosters,
     categories,
@@ -206,15 +154,9 @@ const AppProvider = ({ children }) => {
     getProducts,
     getCategories,
     getPosterById,
-    cartItems,
-    setCartItems,
-    cartCount,
-    cartTotal,
-    addToCart,
-    increaseQuantity,
-    decreaseQuantity,
-    removeFromCart,
-    clearCart,
+    cart,
+    setCart,
+    addToCart,removeFromCart,increaseQuantity,decreaseQuantity
   }
 
   return (
