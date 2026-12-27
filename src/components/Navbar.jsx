@@ -2,13 +2,13 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useAppProvider } from '@/context/AppContext'
 import { BiShoppingBag } from 'react-icons/bi'
 import { FiArrowUpRight, FiMenu, FiX } from 'react-icons/fi'
 
-const Navbar = () => {
+const NavbarContent = () => {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -195,6 +195,14 @@ const Navbar = () => {
         </div>
       </div>
     </header>
+  )
+}
+
+const Navbar = () => {
+  return (
+    <Suspense fallback={<div className="h-[88px] bg-background" />}>
+      <NavbarContent />
+    </Suspense>
   )
 }
 
