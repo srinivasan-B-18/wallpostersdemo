@@ -12,8 +12,10 @@ import {
 import { FaIndianRupeeSign } from 'react-icons/fa6'
 import CartItems from '@/components/cart/CartItems'
 import { useAppProvider } from '@/context/AppContext'
+import { useRouter } from 'next/navigation'
 
 const CartPage = () => {
+  const router = useRouter()
   const { cart } = useAppProvider()
 
   const cartItems = Array.isArray(cart) ? cart : []
@@ -26,6 +28,12 @@ const CartPage = () => {
 
   const deliveryCharge = subtotal > 0 ? 0 : 0
   const total = subtotal + deliveryCharge
+
+  const handleCheckout = () => {
+    if (cartItems.length === 0) return
+
+    router.push('/checkout')
+  }
 
   return (
     <main className="min-h-screen bg-[#faf9f6] px-4 py-12 md:px-8 lg:px-16">
@@ -109,6 +117,7 @@ const CartPage = () => {
 
             <button
               type="button"
+              onClick={handleCheckout}
               disabled={cartItems.length === 0}
               className="flex w-full items-center justify-center gap-3 rounded-md bg-[#FF6538] px-5 py-4 text-sm font-bold uppercase tracking-wider text-white transition hover:bg-[#e94e25] disabled:cursor-not-allowed disabled:opacity-40"
             >
