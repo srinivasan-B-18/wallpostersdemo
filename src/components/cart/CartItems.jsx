@@ -113,7 +113,7 @@ const CartItems = ({ poster }) => {
             </p>
 
             <Link
-              href="/shop/posters"
+              href="/shop/products"
               className="mt-6 rounded-md bg-[#FF6538] px-6 py-3 text-sm font-semibold text-white hover:bg-[#e94e25]"
             >
               Explore Posters

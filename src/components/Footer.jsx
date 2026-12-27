@@ -9,13 +9,6 @@ import {
 } from 'react-icons/fi'
 
 const Footer = () => {
-  const shopLinks = [
-    { name: 'All Posters', href: '/shop' },
-    { name: 'Movies', href: '/collections/movies' },
-    { name: 'Anime', href: '/collections/anime' },
-    { name: 'Sports', href: '/collections/sports' },
-    { name: 'Cars & Bikes', href: '/collections/vehicles' },
-  ]
 
   const companyLinks = [
     { name: 'About Us', href: '/about' },
@@ -60,25 +53,6 @@ const Footer = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-2">
-
-            <div>
-              <h3 className="mb-7 font-bebas text-2xl tracking-wider">
-                EXPLORE
-              </h3>
-
-              <ul className="flex flex-col gap-4">
-                {shopLinks.map((link) => (
-                  <li key={link.name}>
-                    <Link
-                      href={link.href}
-                      className="text-sm text-cream/65 transition-colors hover:text-cream"
-                    >
-                      {link.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
 
             <div>
               <h3 className="mb-7 font-bebas text-2xl tracking-wider">

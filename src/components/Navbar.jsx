@@ -3,12 +3,22 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { useAppProvider } from '@/context/AppContext'
 import { BiShoppingBag } from 'react-icons/bi'
 import { FiArrowUpRight, FiMenu, FiX } from 'react-icons/fi'
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+
+  const pathname = usePathname()
+  const { cart = [] } = useAppProvider()
+
+  const cartCount = cart.reduce(
+    (total, item) => total + Number(item.quantity || 1),
+    0
+  )
 
   const navLinks = [
     { name: 'Shop', href: '/shop/products' },
@@ -23,9 +33,14 @@ const Navbar = () => {
     }
 
     handleScroll()
-    window.addEventListener('scroll', handleScroll, { passive: true })
 
-    return () => window.removeEventListener('scroll', handleScroll)
+    window.addEventListener('scroll', handleScroll, {
+      passive: true,
+    })
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+    }
   }, [])
 
   useEffect(() => {
@@ -36,6 +51,10 @@ const Navbar = () => {
     }
   }, [menuOpen])
 
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [pathname])
+
   return (
     <header
       className={`sticky top-0 z-50 bg-background text-green transition-all duration-500 ${
@@ -43,13 +62,11 @@ const Navbar = () => {
       }`}
     >
       <div className="mx-auto max-w-[1600px] px-5 md:px-10 lg:px-16">
-
         <div
           className={`flex items-center justify-between border-b border-green/15 transition-all duration-500 ${
             scrolled ? 'h-[68px]' : 'h-[88px]'
           }`}
         >
-
           <Link
             href="/"
             onClick={() => setMenuOpen(false)}
@@ -65,21 +82,35 @@ const Navbar = () => {
           </Link>
 
           <nav className="hidden items-center gap-9 lg:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className="group relative py-2 text-[11px] font-bold uppercase tracking-[1.5px] text-green/75 transition-colors duration-300 hover:text-red"
-              >
-                {link.name}
+            {navLinks.map((link) => {
+              const isActive =
+                pathname === link.href ||
+                (link.href !== '/shop/products' &&
+                  pathname.startsWith(`${link.href}/`)) ||
+                (link.href === '/shop/products' &&
+                  pathname.startsWith('/shop'))
 
-                <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-red transition-all duration-300 group-hover:w-full" />
-              </Link>
-            ))}
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className={`group relative py-2 text-[11px] font-bold uppercase tracking-[1.5px] transition-colors duration-300 hover:text-red ${
+                    isActive ? 'text-red' : 'text-green/75'
+                  }`}
+                >
+                  {link.name}
+
+                  <span
+                    className={`absolute bottom-0 left-0 h-[2px] bg-red transition-all duration-300 ${
+                      isActive ? 'w-full' : 'w-0 group-hover:w-full'
+                    }`}
+                  />
+                </Link>
+              )
+            })}
           </nav>
 
           <div className="flex items-center gap-3 sm:gap-5">
-
             <Link
               href="/cart"
               className="group flex items-center gap-3 bg-red px-5 py-3 text-cream transition-all duration-300 hover:bg-green"
@@ -91,11 +122,12 @@ const Navbar = () => {
               </span>
 
               <span className="border-l border-white/30 pl-3 text-[10px]">
-                00
+                {String(cartCount).padStart(2, '0')}
               </span>
             </Link>
 
             <button
+              type="button"
               onClick={() => setMenuOpen(!menuOpen)}
               className="flex h-11 w-11 items-center justify-center border border-green/20 text-green transition-colors hover:bg-green hover:text-cream lg:hidden"
               aria-label="Toggle navigation"
@@ -103,7 +135,6 @@ const Navbar = () => {
             >
               {menuOpen ? <FiX size={21} /> : <FiMenu size={21} />}
             </button>
-
           </div>
         </div>
 
@@ -116,27 +147,37 @@ const Navbar = () => {
         >
           <nav className="overflow-hidden">
             <div className="border-b border-green/15 py-4">
+              {navLinks.map((link, index) => {
+                const isActive =
+                  pathname === link.href ||
+                  (link.href !== '/shop/products' &&
+                    pathname.startsWith(`${link.href}/`)) ||
+                  (link.href === '/shop/products' &&
+                    pathname.startsWith('/shop'))
 
-              {navLinks.map((link, index) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center justify-between border-b border-green/10 py-4 transition-colors hover:text-red"
-                >
-                  <span className="flex items-center gap-4">
-                    <span className="font-bebas text-sm text-red/60">
-                      0{index + 1}
+                return (
+                  <Link
+                    key={link.name}
+                    href={link.href}
+                    onClick={() => setMenuOpen(false)}
+                    className={`flex items-center justify-between border-b border-green/10 py-4 transition-colors hover:text-red ${
+                      isActive ? 'text-red' : 'text-green'
+                    }`}
+                  >
+                    <span className="flex items-center gap-4">
+                      <span className="font-bebas text-sm text-red/60">
+                        0{index + 1}
+                      </span>
+
+                      <span className="text-sm font-bold uppercase tracking-widest">
+                        {link.name}
+                      </span>
                     </span>
 
-                    <span className="text-sm font-bold uppercase tracking-widest">
-                      {link.name}
-                    </span>
-                  </span>
-
-                  <FiArrowUpRight size={18} />
-                </Link>
-              ))}
+                    <FiArrowUpRight size={18} />
+                  </Link>
+                )
+              })}
 
               <Link
                 href="/cart"
@@ -145,13 +186,13 @@ const Navbar = () => {
               >
                 <BiShoppingBag size={19} />
                 Shopping Bag
-                <span className="text-cream/60">00</span>
+                <span className="text-cream/60">
+                  {String(cartCount).padStart(2, '0')}
+                </span>
               </Link>
-
             </div>
           </nav>
         </div>
-
       </div>
     </header>
   )

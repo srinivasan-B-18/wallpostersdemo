@@ -18,6 +18,7 @@ const AppProvider = ({ children }) => {
   const [loading, setLoading] = useState(true)
   const [cart,setCart] = useState([]);
   const [cartLoaded, setCartLoaded] = useState(false)
+  const [selectedCategory,setSelectedCategory] = useState('All');
 
   useEffect(() => {
     try {
@@ -65,6 +66,7 @@ const AppProvider = ({ children }) => {
     }
 
     setCategories(data || [])
+    console.log(data,'cate')
   }, [])
 
   const getPosterById = useCallback(async (id) => {
@@ -156,7 +158,8 @@ const AppProvider = ({ children }) => {
     getPosterById,
     cart,
     setCart,
-    addToCart,removeFromCart,increaseQuantity,decreaseQuantity
+    addToCart,removeFromCart,increaseQuantity,decreaseQuantity,
+    selectedCategory,setSelectedCategory
   }
 
   return (

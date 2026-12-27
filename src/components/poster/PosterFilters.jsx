@@ -1,35 +1,42 @@
 'use client'
 
-import { FiChevronDown } from 'react-icons/fi'
+import React from 'react'
+import { FiSearch } from 'react-icons/fi'
 
 const PosterFilters = ({
-  category,
+  categories,
   selectedCategory,
   setSelectedCategory,
+  search,
+  setSearch,
 }) => {
   return (
-    <div className="flex items-center justify-between gap-4">
-      <h2 className="font-bebas text-2xl text-green">
-        FILTER BY CATEGORY
-      </h2>
+    <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex items-center gap-2 border px-4">
+        <FiSearch className="text-gray-400" />
 
-      <div className="relative">
-        <select
-          value={selectedCategory}
-          onChange={(e) => setSelectedCategory(e.target.value)}
-          className="h-11 min-w-44 appearance-none border border-green/20 bg-[#faf9f6] px-4 pr-10 text-sm text-green outline-none focus:border-green"
-        >
-          <option value="All">All Categories</option>
-
-          {category.map((cate) => (
-            <option key={cate.id} value={cate.name}>
-              {cate.name}
-            </option>
-          ))}
-        </select>
-
-        <FiChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-green" />
+        <input
+          type="text"
+          placeholder="Search posters..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full bg-transparent py-3 text-sm outline-none"
+        />
       </div>
+
+      <select
+        value={selectedCategory}
+        onChange={(e) => setSelectedCategory(e.target.value)}
+        className="border border-gray-300 bg-white px-5 py-3 text-sm capitalize tracking-wider outline-none"
+      >
+        <option value="all">All Categories</option>
+
+        {categories?.map((cate) => (
+          <option key={cate.id} value={cate.slug}>
+            {cate.name}
+          </option>
+        ))}
+      </select>
     </div>
   )
 }
